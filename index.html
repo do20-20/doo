@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Code Files</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<style>
+  :root{--bg:#eef1f5;--card:#fff;--code:#f6f8fa;--text:#17202e;--accent:#0f766e;--line:#d5dce5}
+  @media (prefers-color-scheme:dark){:root{--bg:#10151d;--card:#1a212c;--code:#0d1117;--text:#e8edf4;--accent:#2dd4bf;--line:#2b3442}}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Cairo,Tahoma,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  .top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+  .top h1{font-size:1.1rem;margin-inline-end:auto}
+  .top a{color:var(--accent);font-weight:700;font-size:.9rem;text-decoration:none;direction:ltr}
+  main{max-width:960px;margin:0 auto;padding:16px;display:grid;gap:18px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;scroll-margin-top:64px}
+  header{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+  h2{flex:1;font-size:1rem;direction:ltr;text-align:left;overflow:hidden;text-overflow:ellipsis}
+  button,header a{font:inherit;font-size:.85rem;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:4px 12px;text-decoration:none;white-space:nowrap}
+  button.copy{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:700}
+  button.copy.ok{background:#16a34a;border-color:#16a34a;color:#fff}
+  pre{direction:ltr;text-align:left;background:var(--code);overflow:auto;max-height:80vh;tab-size:4;-webkit-user-select:text;user-select:text}
+  pre code{display:block;padding:14px 16px;font:13px/1.65 ui-monospace,Consolas,"Courier New",monospace;background:transparent;white-space:pre;-webkit-user-select:text;user-select:text}
+  .msg{padding:24px;text-align:center}
+</style>
+</head>
+<body>
+<nav class="top" id="nav"><h1>ملفات الكود</h1></nav>
+<main id="main"></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+// ===== لإضافة ملف جديد: حطه جنب index.html وزوّد سطر هنا =====
+const FILES = ["rip_simulation.py", "Socket_Server.py", "Socket_Client.py"];
+// ==========================================================
+
+const main = document.getElementById("main"), nav = document.getElementById("nav");
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  const t = document.createElement("textarea");
+  t.value = text; t.style.cssText = "position:fixed;opacity:0";
+  document.body.append(t); t.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) {}
+  t.remove(); return ok;
+}
+
+FILES.forEach(async (name, i) => {
+  const id = "f" + i;
+  nav.insertAdjacentHTML("beforeend", `<a href="#${id}">${name}</a>`);
+  const sec = document.createElement("section");
+  sec.id = id;
+  sec.innerHTML = `<header><h2>${name}</h2>
+    <button class="copy">نسخ الملف كله</button>
+    <a href="${name}" download>تحميل</a></header>
+    <pre><code class="language-python"></code></pre>`;
+  main.append(sec);
+  const code = sec.querySelector("code"), btn = sec.querySelector(".copy");
+  try {
+    const res = await fetch(name);
+    if (!res.ok) throw new Error(res.status);
+    const text = await res.text();
+    code.textContent = text;
+    try { hljs.highlightElement(code); } catch (e) {}
+    btn.onclick = async () => {
+      const ok = await copyText(text);
+      btn.textContent = ok ? "تم النسخ ✓" : "تعذر النسخ";
+      btn.classList.toggle("ok", ok);
+      setTimeout(() => { btn.textContent = "نسخ الملف كله"; btn.classList.remove("ok"); }, 1800);
+    };
+  } catch (e) {
+    sec.querySelector("pre").outerHTML = `<div class="msg">تعذر تحميل <b dir="ltr">${name}</b>. اتأكد إنه مرفوع جنب index.html.</div>`;
+    btn.disabled = true;
+  }
+});
+</script>
+</body>
+</html>
